@@ -5,7 +5,7 @@ Print Code 128 barcode labels (Avery sheets or thermal rolls) from Tools > Barco
 - **Version:** v1.0.0
 - **Requires:** Zen Cart 2.2.0–2.2.2
 - **Author:** zenX
-- **Repository:** `JimmyJNS/zenx-barcode-labels` (to be created — see the setup checklist in the main zenx repo)
+- **Repository:** `jimmieJNS/zenx-barcode-labels` (to be created — see the setup checklist in the main zenx repo)
 
 ## Install
 
