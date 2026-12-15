@@ -23,7 +23,15 @@ class ScriptedInstaller extends ScriptedInstallBase
         $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES . " (profile_id, page_key)"
             . " SELECT DISTINCT profile_id, 'toolsJnsBarcodeLabels' FROM " . TABLE_ADMIN_PAGES_TO_PROFILES
             . " WHERE page_key IN ('toolsJnsBackup', 'toolsJnsTemplateSettings', 'tools')");
+        $db->Execute("INSERT IGNORE INTO " . TABLE_ADMIN_PAGES_TO_PROFILES . " (profile_id, page_key) VALUES (1, 'toolsJnsBarcodeLabels')");
         parent::executeInstall();
+    }
+
+    protected function executeUpgrade($oldVersion)
+    {
+        // Idempotent: re-register pages / re-check schema, keep all data.
+        $this->executeInstall();
+        parent::executeUpgrade($oldVersion);
     }
 
     protected function executeUninstall()

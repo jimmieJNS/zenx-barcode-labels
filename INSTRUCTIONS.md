@@ -55,3 +55,58 @@ Test-installed Dec 11, 2026 on a fresh Zen Cart 2.2.2 store with only the demo c
 
 ---
 *zenX plugin for Zen Cart. Install on a test copy of your store first, and keep a backup.*
+
+---
+
+## Install
+
+1. Back up your store files and database, and test on a copy of your store
+   first if you can.
+2. Unzip the download and copy the plugin folder so the store contains
+   `zc_plugins/JnsBarcodeLabels/v1.0.0/manifest.php` (that is, upload the `JnsBarcodeLabels`
+   folder into `zc_plugins/`, keeping the `v1.0.0` version folder inside it).
+   Do not rename the `JnsBarcodeLabels` folder and do not copy the files loose into
+   the store root. No core files are edited.
+3. In Zen Cart admin go to **Modules > Plugin Manager**, find the plugin,
+   and click **Install**.
+4. If your admin profile does not see **Tools > Barcode Labels**, grant
+   it under **Admin > Admins > Admin Profiles**. The installer adds a
+   `products_barcode` column to the products table if your store does not
+   already have one. This plugin prints labels from that column; it does
+   not itself provide a product-edit field for it, so barcode values come
+   from wherever your store maintains them (import, another plugin, or
+   direct data entry) — or print the model number instead.
+
+## Upgrade
+
+Back up first. Replace `zc_plugins/JnsBarcodeLabels/v1.0.0/` with the new
+package contents (or add the newer version folder) and run the Plugin
+Manager upgrade/install as prompted. The `products_barcode` column and
+its values are kept.
+
+## Uninstall
+
+In **Modules > Plugin Manager**, uninstall **zenX Barcode Labels**. That
+removes only the **Tools > Barcode Labels** admin page registration.
+
+## Data retained / purge (complete removal)
+
+Retained on uninstall, on purpose: the `products.products_barcode`
+column and every barcode value in it (other tools, e.g. POS scanning, may
+read the same field). The plugin creates no tables and no configuration
+settings.
+
+To purge completely after uninstalling, delete the
+`zc_plugins/JnsBarcodeLabels/` folder. Only if you are sure nothing else
+uses the barcode field, also run the SQL below, replacing `PREFIX_` with
+your Zen Cart `DB_PREFIX` (often blank). **Warning:** this permanently
+deletes all stored barcode values.
+
+```sql
+ALTER TABLE PREFIX_products DROP COLUMN products_barcode;
+```
+
+## External services
+
+**None.** Barcodes are rendered locally as Code 128 SVG generated in PHP.
+No external library, font, or service is contacted.
