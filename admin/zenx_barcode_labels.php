@@ -1,15 +1,20 @@
 <?php
-/** Tools > Barcode Labels (zenX). Print Code 128 labels from products_barcode. */
+
+// Legacy function-name aliases (pre-rename) for companion code.
+if (!function_exists('jns_bl_e')) { function jns_bl_e($value) { return zenx_bl_e($value); } }
+if (!function_exists('jns_bl_patterns')) { function jns_bl_patterns() { return zenx_bl_patterns(); } }
+if (!function_exists('jns_bl_svg')) { function jns_bl_svg(string $code, string $height = '0.42in') { return zenx_bl_svg($code, $height); } }
+/** Catalog > zenX Barcode Labels. Print Code 128 labels from products_barcode. */
 require 'includes/application_top.php';
 global $db, $messageStack;
 
-function jns_bl_e($value): string
+function zenx_bl_e($value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
 /** Code 128 bar/space width patterns, values 0-106 (106 = stop). */
-function jns_bl_patterns(): array
+function zenx_bl_patterns(): array
 {
     static $patterns = null;
     if ($patterns === null) {
@@ -19,7 +24,7 @@ function jns_bl_patterns(): array
 }
 
 /** Render a Code 128 barcode as inline SVG. Numeric even-length codes use subset C. */
-function jns_bl_svg(string $code, string $height = '0.42in'): string
+function zenx_bl_svg(string $code, string $height = '0.42in'): string
 {
     $code = trim($code);
     if ($code === '') {
@@ -44,7 +49,7 @@ function jns_bl_svg(string $code, string $height = '0.42in'): string
     $values[] = $checksum % 103;
     $values[] = 106;
 
-    $patterns = jns_bl_patterns();
+    $patterns = zenx_bl_patterns();
     $quiet = 10;
     $x = $quiet;
     $rects = '';
@@ -63,7 +68,7 @@ function jns_bl_svg(string $code, string $height = '0.42in'): string
     $total = $x + $quiet;
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . $total . ' 100" '
         . 'preserveAspectRatio="none" style="width:100%;height:' . $height . ';display:block" '
-        . 'role="img" aria-label="Barcode ' . jns_bl_e($code) . '">'
+        . 'role="img" aria-label="Barcode ' . zenx_bl_e($code) . '">'
         . '<rect x="0" y="0" width="' . $total . '" height="100" fill="#fff"/>'
         . '<g fill="#000">' . $rects . '</g></svg>';
 }
@@ -77,26 +82,19 @@ $labelSizes = [
     'thermal4x2' => ['label' => 'Thermal roll — 4" x 2"', 'w' => '4in', 'h' => '2in', 'cols' => 1, 'barcodeH' => '0.7in', 'font' => '11pt'],
 ];
 
-// products_barcode is added by this plugin's installer; tolerate a store
-// where the column is missing instead of fataling the search.
-$jnsBlHasBarcode = $db->Execute(
-    "SHOW COLUMNS FROM " . TABLE_PRODUCTS . " LIKE 'products_barcode'"
-)->RecordCount() > 0;
-$jnsBlBarcodeCol = $jnsBlHasBarcode ? 'p.products_barcode' : "'' AS products_barcode";
-
 $search = trim((string)($_GET['q'] ?? ''));
 $results = [];
 if ($search !== '') {
     $like = '%' . zen_db_input($search) . '%';
-    $barcodeWhere = $jnsBlHasBarcode ? " OR p.products_barcode LIKE '" . $like . "'" : '';
     $rs = $db->Execute(
-        "SELECT p.products_id, p.products_model, " . $jnsBlBarcodeCol . ", p.products_price,
+        "SELECT p.products_id, p.products_model, p.products_barcode, p.products_price,
                 p.products_status, pd.products_name
            FROM " . TABLE_PRODUCTS . " p
            LEFT JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd
              ON pd.products_id = p.products_id AND pd.language_id = " . (int)$_SESSION['languages_id'] . "
           WHERE pd.products_name LIKE '" . $like . "'
-             OR p.products_model LIKE '" . $like . "'" . $barcodeWhere . "
+             OR p.products_model LIKE '" . $like . "'
+             OR p.products_barcode LIKE '" . $like . "'
           ORDER BY pd.products_name
           LIMIT 50"
     );
@@ -116,7 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset($_POST['securityToken'])
         || !hash_equals((string)($_SESSION['securityToken'] ?? ''), (string)$_POST['securityToken'])) {
         $messageStack->add_session('Security token mismatch. Please try again.', 'error');
-        zen_redirect(zen_href_link(FILENAME_JNS_BARCODE_LABELS));
+        zen_redirect(zen_href_link(FILENAME_ZENX_BARCODE_LABELS));
     }
     $sizeKey = isset($labelSizes[$_POST['size'] ?? '']) ? $_POST['size'] : 'avery5160';
     $copies = max(1, min(100, (int)($_POST['copies'] ?? 1)));
@@ -128,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $ids = array_filter($ids, fn($id) => $id > 0);
     if ($ids) {
         $rs = $db->Execute(
-            "SELECT p.products_id, p.products_model, " . $jnsBlBarcodeCol . ", p.products_price,
+            "SELECT p.products_id, p.products_model, p.products_barcode, p.products_price,
                     pd.products_name
                FROM " . TABLE_PRODUCTS . " p
                LEFT JOIN " . TABLE_PRODUCTS_DESCRIPTION . " pd
@@ -171,15 +169,15 @@ $size = $labelSizes[$sizeKey];
 <title>Barcode Labels</title>
 <?php require DIR_WS_INCLUDES . 'admin_html_head.php'; ?>
 <style>
-.jns-label-sheet { display:grid; grid-template-columns:repeat(<?php echo (int)$size['cols']; ?>, <?php echo $size['w']; ?>); gap:0; }
-.jns-label { width:<?php echo $size['w']; ?>; height:<?php echo $size['h']; ?>; padding:0.06in 0.12in; box-sizing:border-box; overflow:hidden; text-align:center; font-family:Arial,Helvetica,sans-serif; page-break-inside:avoid; }
-.jns-label .lname { font-size:<?php echo $size['font']; ?>; font-weight:bold; line-height:1.15; max-height:2.3em; overflow:hidden; }
-.jns-label .lmodel, .jns-label .lprice { font-size:<?php echo $size['font']; ?>; line-height:1.2; }
-.jns-label .lcode { font-size:<?php echo $size['font']; ?>; letter-spacing:0.08em; line-height:1.2; }
+.zenx-label-sheet { display:grid; grid-template-columns:repeat(<?php echo (int)$size['cols']; ?>, <?php echo $size['w']; ?>); gap:0; }
+.zenx-label { width:<?php echo $size['w']; ?>; height:<?php echo $size['h']; ?>; padding:0.06in 0.12in; box-sizing:border-box; overflow:hidden; text-align:center; font-family:Arial,Helvetica,sans-serif; page-break-inside:avoid; }
+.zenx-label .lname { font-size:<?php echo $size['font']; ?>; font-weight:bold; line-height:1.15; max-height:2.3em; overflow:hidden; }
+.zenx-label .lmodel, .zenx-label .lprice { font-size:<?php echo $size['font']; ?>; line-height:1.2; }
+.zenx-label .lcode { font-size:<?php echo $size['font']; ?>; letter-spacing:0.08em; line-height:1.2; }
 @media print {
   body * { visibility:hidden; }
-  .jns-label-sheet, .jns-label-sheet * { visibility:visible; }
-  .jns-label-sheet { position:absolute; left:0; top:0; }
+  .zenx-label-sheet, .zenx-label-sheet * { visibility:visible; }
+  .zenx-label-sheet { position:absolute; left:0; top:0; }
   @page { margin:0.25in; }
 }
 </style>
@@ -187,24 +185,24 @@ $size = $labelSizes[$sizeKey];
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid">
-<h1>Barcode Labels</h1>
+<h1>zenX Barcode Labels</h1>
 <p>Search for products, tick the ones to label, pick a label size, then generate and print.
 Barcodes come from each product's Barcode field (the same code POS scanning reads) and print as Code 128.</p>
 
-<form method="get" action="<?php echo zen_href_link(FILENAME_JNS_BARCODE_LABELS); ?>" class="form-inline" style="margin-bottom:15px">
-  <input type="hidden" name="cmd" value="jns_barcode_labels">
+<form method="get" action="<?php echo zen_href_link(FILENAME_ZENX_BARCODE_LABELS); ?>" class="form-inline" style="margin-bottom:15px">
+  <input type="hidden" name="cmd" value="zenx_barcode_labels">
   <label for="q">Search name, model or barcode:</label>
-  <input type="text" name="q" id="q" value="<?php echo jns_bl_e($search); ?>" class="form-control" style="min-width:280px">
+  <input type="text" name="q" id="q" value="<?php echo zenx_bl_e($search); ?>" class="form-control" style="min-width:280px">
   <button type="submit" class="btn btn-primary">Search</button>
 </form>
 
 <?php if ($search !== '' && !$results) { ?>
-<div class="alert alert-warning">No products match &ldquo;<?php echo jns_bl_e($search); ?>&rdquo;.</div>
+<div class="alert alert-warning">No products match &ldquo;<?php echo zenx_bl_e($search); ?>&rdquo;.</div>
 <?php } ?>
 
 <?php if ($results) { ?>
-<form method="post" action="<?php echo zen_href_link(FILENAME_JNS_BARCODE_LABELS); ?>">
-<input type="hidden" name="securityToken" value="<?php echo jns_bl_e($_SESSION['securityToken'] ?? ''); ?>">
+<form method="post" action="<?php echo zen_href_link(FILENAME_ZENX_BARCODE_LABELS); ?>">
+<input type="hidden" name="securityToken" value="<?php echo zenx_bl_e($_SESSION['securityToken'] ?? ''); ?>">
 <div class="panel panel-default"><div class="panel-heading"><strong>Products</strong></div>
 <table class="table table-striped">
 <thead><tr><th></th><th>Product</th><th>Model</th><th>Barcode</th><th>Status</th></tr></thead>
@@ -212,9 +210,9 @@ Barcodes come from each product's Barcode field (the same code POS scanning read
 <?php foreach ($results as $row) { ?>
 <tr>
   <td><input type="checkbox" name="ids[]" value="<?php echo (int)$row['products_id']; ?>"></td>
-  <td><?php echo jns_bl_e($row['products_name']); ?></td>
-  <td><?php echo jns_bl_e($row['products_model']); ?></td>
-  <td><?php echo jns_bl_e(trim((string)($row['products_barcode'] ?? '')) !== '' ? $row['products_barcode'] : '— none —'); ?></td>
+  <td><?php echo zenx_bl_e($row['products_name']); ?></td>
+  <td><?php echo zenx_bl_e($row['products_model']); ?></td>
+  <td><?php echo zenx_bl_e(trim((string)($row['products_barcode'] ?? '')) !== '' ? $row['products_barcode'] : '— none —'); ?></td>
   <td><?php echo ((int)$row['products_status'] === 1) ? 'Active' : 'Disabled'; ?></td>
 </tr>
 <?php } ?>
@@ -225,7 +223,7 @@ Barcodes come from each product's Barcode field (the same code POS scanning read
     <label for="size">Label size</label>
     <select name="size" id="size" class="form-control" style="max-width:420px">
       <?php foreach ($labelSizes as $key => $option) { ?>
-      <option value="<?php echo jns_bl_e($key); ?>"<?php echo $key === $sizeKey ? ' selected' : ''; ?>><?php echo jns_bl_e($option['label']); ?></option>
+      <option value="<?php echo zenx_bl_e($key); ?>"<?php echo $key === $sizeKey ? ' selected' : ''; ?>><?php echo zenx_bl_e($option['label']); ?></option>
       <?php } ?>
     </select>
   </div>
@@ -243,15 +241,15 @@ Barcodes come from each product's Barcode field (the same code POS scanning read
 <?php } ?>
 
 <?php if ($labels) { ?>
-<h2><?php echo count($labels); ?> label(s) — <?php echo jns_bl_e($size['label']); ?></h2>
+<h2><?php echo count($labels); ?> label(s) — <?php echo zenx_bl_e($size['label']); ?></h2>
 <p><button type="button" class="btn btn-success" onclick="window.print()">Print labels</button></p>
-<div class="jns-label-sheet">
+<div class="zenx-label-sheet">
 <?php foreach ($labels as $label) { ?>
-  <div class="jns-label">
-    <?php if ($showName) { ?><div class="lname"><?php echo jns_bl_e($label['products_name']); ?></div><?php } ?>
-    <?php echo jns_bl_svg($label['label_code'], $size['barcodeH']); ?>
-    <div class="lcode"><?php echo jns_bl_e($label['label_code']); ?></div>
-    <?php if ($showModel && $label['products_model'] !== $label['label_code']) { ?><div class="lmodel"><?php echo jns_bl_e($label['products_model']); ?></div><?php } ?>
+  <div class="zenx-label">
+    <?php if ($showName) { ?><div class="lname"><?php echo zenx_bl_e($label['products_name']); ?></div><?php } ?>
+    <?php echo zenx_bl_svg($label['label_code'], $size['barcodeH']); ?>
+    <div class="lcode"><?php echo zenx_bl_e($label['label_code']); ?></div>
+    <?php if ($showModel && $label['products_model'] !== $label['label_code']) { ?><div class="lmodel"><?php echo zenx_bl_e($label['products_model']); ?></div><?php } ?>
     <?php if ($showPrice) { ?><div class="lprice">$<?php echo number_format((float)$label['products_price'], 2); ?></div><?php } ?>
   </div>
 <?php } ?>
