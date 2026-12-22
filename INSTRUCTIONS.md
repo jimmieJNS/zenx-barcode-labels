@@ -1,13 +1,23 @@
-# zenX Barcode Labels v1.0.2 - Instructions
+# zenX Barcode Labels v1.1.0 - Instructions
 
-1. Copy `ZenxBarcodeLabels` into `zc_plugins/` so the plugin lives at `zc_plugins/ZenxBarcodeLabels/v1.0.2/`.
+1. Copy `ZenxBarcodeLabels` into `zc_plugins/` so the plugin lives at `zc_plugins/ZenxBarcodeLabels/v1.1.0/`.
 2. Install **zenX Barcode Labels** from Admin > Plugins > Plugin Manager.
 3. Configure it under Catalog > zenX Barcode Labels.
 
 ## Upgrading from v1.0.0 or earlier (plugin renamed in v1.0.1)
 
-Copy the `ZenxBarcodeLabels` folder into `zc_plugins/`, then install **zenX Barcode Labels** v1.0.2 from Admin > Plugins > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once v1.0.2 shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
+Copy the `ZenxBarcodeLabels` folder into `zc_plugins/`, then install **zenX Barcode Labels** v1.1.0 from Admin > Plugins > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once v1.1.0 shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
 
-## Upgrading to v1.0.2
+## Upgrading to v1.1.0
 
 Copy the new folder into `zc_plugins/`, upgrade in Admin > Plugins > Plugin Manager, then delete the old version folder. Settings and data carry over.
+
+## Using the label queue (v1.1.0)
+
+1. Catalog > zenX Barcode Labels. Search or filter by category/brand.
+2. Tick products (header checkbox selects all shown), set Quantity each, Add ticked to queue.
+3. Search again and keep adding — the queue holds everything.
+4. In the queue, adjust each quantity (0 removes), Remove single items, or Clear queue.
+5. Pick the label type (Avery 5160/5163/5164 or thermal 2x1 / 2.25x1.25 / 4x2), set the Avery start position if reusing a partial sheet, tick name/model/price/model-number options, and Print queue.
+
+Live preview: the first queued item (or first search result) renders at the chosen label size and updates instantly with the name/model/price/model-number toggles; Avery types show a sheet mini-grid with the start position and fill, thermal types show the single label at its proportions.
