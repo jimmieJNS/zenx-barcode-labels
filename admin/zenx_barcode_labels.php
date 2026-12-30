@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && !is_file('includes/application_top.php')) { die('Illegal Access'); }
 
 // Legacy function-name aliases (pre-rename) for companion code.
 if (!function_exists('jns_bl_e')) { function jns_bl_e($value) { return zenx_bl_e($value); } }
@@ -327,7 +328,7 @@ foreach ($labelSizes as $key => $opt) {
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid">
-<h1>zenX Barcode Labels <small>v1.1.1</small></h1>
+<h1>zenX Barcode Labels <small>v1.1.2</small></h1>
 <p>Search, tick products and <strong>Add to queue</strong> — the queue keeps everything while you search again,
 so a mixed batch prints in one run. Set each quantity in the queue, pick the label type at print time
 (Avery sheets or thermal roll), then <strong>Print queue</strong>.

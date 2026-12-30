@@ -31,3 +31,8 @@ page registration only; no product data is touched.
 
 Copy the `ZenxBarcodeLabels` folder into `zc_plugins/`, then install **zenX Barcode Labels** v1.1.1 from Admin > Plugins > Plugin Manager. Do not uninstall the old plugin first. The installer migrates the old registration, admin page and profile grants; configuration keys, settings and data are unchanged. Once v1.1.1 shows installed and enabled, delete the old plugin folder from `zc_plugins/`.
 Live preview: the first queued item (or first search result) renders at the chosen label size and updates instantly with the name/model/price/model-number toggles; Avery types show a sheet mini-grid with the start position and fill, thermal types show the single label at its proportions.
+
+
+## v1.1.2 (2026-12-30)
+
+- Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
