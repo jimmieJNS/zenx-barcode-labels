@@ -327,7 +327,7 @@ foreach ($labelSizes as $key => $opt) {
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="container-fluid">
-<h1>zenX Barcode Labels <small>v1.1.0</small></h1>
+<h1>zenX Barcode Labels <small>v1.1.1</small></h1>
 <p>Search, tick products and <strong>Add to queue</strong> — the queue keeps everything while you search again,
 so a mixed batch prints in one run. Set each quantity in the queue, pick the label type at print time
 (Avery sheets or thermal roll), then <strong>Print queue</strong>.
